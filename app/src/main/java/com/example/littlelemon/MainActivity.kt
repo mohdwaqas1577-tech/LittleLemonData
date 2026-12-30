@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                         label = { Text("Search") },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 10.dp)
+                            .padding(start = 50.dp, end = 50.dp)
                     )
 
                     if (searchPhrase.isNotEmpty()) {
