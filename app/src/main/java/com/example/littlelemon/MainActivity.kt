@@ -1,4 +1,5 @@
 package com.example.littlelemon
+import androidx.compose.ui.unit.sp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -87,6 +88,21 @@ class MainActivity : ComponentActivity() {
                     }
 
                     var searchPhrase by remember { mutableStateOf("") }
+var selected by remember { mutableStateOf(setOf<String>()) }
+Row(modifier = Modifier.fillMaxWidth()) {
+    listOf("Appetizers", "Salads", "Beverages").forEach { name ->
+        val on = name in selected
+        Button(
+            onClick = { selected = if (on) selected - name else selected + name },
+            colors = androidx.compose.material.ButtonDefaults.buttonColors(
+                backgroundColor = androidx.compose.ui.graphics.Color(if (on) 0xFF495E57 else 0xFFF4CE14),
+                contentColor = if (on) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
+            ),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(2.dp),
+            modifier = Modifier.weight(1f).padding(4.dp)
+        ) { Text(name, fontSize = 12.sp, letterSpacing = 0.sp, maxLines = 1) }
+    }
+}
 
                     OutlinedTextField(
                         value = searchPhrase,
@@ -103,7 +119,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    MenuItemsList(menuItems)
+if (selected.isNotEmpty()) {
+    menuItems = menuItems.filter { categoryOf(it.id) in selected }
+}
+MenuItemsList(menuItems, !orderMenuItems)
                 }
             }
         }
@@ -127,30 +146,31 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun categoryOf(id: Int) = when {
+    id <= 4 -> "Appetizers"
+    id <= 8 -> "Salads"
+    else -> "Beverages"
+}
+
 @Composable
-private fun MenuItemsList(items: List<MenuItemRoom>) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxHeight()
-            .padding(top = 20.dp)
-    ) {
-        items(
-            items = items,
-            itemContent = { menuItem ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+private fun MenuItemsList(items: List<MenuItemRoom>, showHeaders: Boolean) {
+    LazyColumn(modifier = Modifier.fillMaxHeight().padding(top = 8.dp)) {
+        items(items = items, itemContent = { menuItem ->
+            val i = items.indexOf(menuItem)
+            val category = categoryOf(menuItem.id)
+            Column {
+                if (showHeaders && (i == 0 || categoryOf(items[i - 1].id) != category)) {
+                    Text(category, fontSize = 18.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        modifier = Modifier.padding(top = 8.dp))
+                }
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(menuItem.title)
-                    Text(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(5.dp),
+                    Text(modifier = Modifier.weight(1f).padding(5.dp),
                         textAlign = TextAlign.Right,
-                        text = "%.2f".format(menuItem.price)
-                    )
+                        text = "%.2f".format(menuItem.price))
                 }
             }
-        )
+        })
     }
 }
