@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            LittleLemonTheme {
+            LittleLemonTheme(darkTheme = false) {
                 val databaseMenuItems by database.menuItemDao().getAll()
                     .observeAsState(emptyList())
 
@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
 
                     Button(
                         onClick = { orderMenuItems = true },
+ colors = androidx.compose.material.ButtonDefaults.buttonColors(backgroundColor = androidx.compose.ui.graphics.Color(0xFFF4CE14), contentColor = androidx.compose.ui.graphics.Color.Black),
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Text("Tap to Order By Name")
